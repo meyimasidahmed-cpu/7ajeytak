@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حاجيتك ماجيتك | لعبة الأحاجي الموريتانية</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خطوط عربية أصيلة وعصرية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sand: {
+                            50: '#FBF8F1',
+                            100: '#F4ECDD',
+                            200: '#E8D8BC',
+                            300: '#D8BE94',
+                            400: '#C69F68',
+                        },
+                        desert: {
+                            brown: '#5C3A21',
+                            dark: '#3B2313',
+                            gold: '#C99A2E',
+                            goldLight: '#E5B94C',
+                        },
+                        oasis: {
+                            DEFAULT: '#1B4332',
+                            light: '#2D6A4F',
+                            dark: '#0E241B'
+                        }
+                    },
+                    fontFamily: {
+                        tajawal: ['Tajawal', 'sans-serif'],
+                        amiri: ['Amiri', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* زخرفة هندسية خفيفة مستوحاة من التراث الصحراوي */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #F4ECDD;
+            background-image: radial-gradient(#D8BE94 0.75px, transparent 0.75px), radial-gradient(#D8BE94 0.75px, #F4ECDD 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+            color: #3B2313;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* إطار زخرفي تقليدي ناعم للبطاقات */
+        .heritage-card {
+            background: rgba(251, 248, 241, 0.96);
+            border: 2px solid #D8BE94;
+            box-shadow: 0 10px 25px -5px rgba(92, 58, 33, 0.12), 0 8px 10px -6px rgba(92, 58, 33, 0.08);
+            position: relative;
+        }
+
+        .heritage-border-top {
+            height: 6px;
+            background: repeating-linear-gradient(
+                90deg,
+                #1B4332,
+                #1B4332 16px,
+                #C99A2E 16px,
+                #C99A2E 32px,
+                #5C3A21 32px,
+                #5C3A21 48px
+            );
+            border-radius: 1rem 1rem 0 0;
+        }
+
+        /* حركات انتقالية ناعمة */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* تأثير وميض عند اختيار الفريق بالقرعة */
+        .spin-highlight {
+            animation: pulseGold 0.3s ease-in-out infinite alternate;
+            border-color: #C99A2E !important;
+            box-shadow: 0 0 20px rgba(201, 154, 46, 0.6) !important;
+            transform: scale(1.05);
+        }
+        @keyframes pulseGold {
+            from { background-color: #FBF8F1; }
+            to { background-color: #FDF0C7; }
+        }
+
+        /* تحسين أزرار اللمس للآيفون */
+        button {
+            touch-action: manipulation;
+        }
+        
+        /* شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4ECDD;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C69F68;
+            border-radius: 10px;
+        }
+
+        /* تأثير القصاصات الاحتفالية (Confetti) */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 100;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي الثابت -->
+    <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between z-20">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="goHomeConfirm()">
+            <div class="w-10 h-10 rounded-xl bg-oasis text-desert-goldLight flex items-center justify-center shadow-md border border-desert-gold">
+                <span class="text-xl font-bold font-amiri">ح</span>
+            </div>
+            <div>
+                <h1 class="font-amiri font-bold text-xl leading-none text-oasis">حاجيتك ماجيتك</h1>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- زر الصوت -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-sand-50 border border-sand-300 text-desert-brown shadow-sm active:scale-95 transition" aria-label="تبديل الصوت">
+                <span id="soundIcon">🔊</span>
+            </button>
+            <!-- زر إعادة البدء (يظهر أثناء اللعب) -->
+            <button id="headerRestartBtn" onclick="confirmResetModal()" class="hidden p-2.5 px-3 rounded-xl bg-sand-50 border border-sand-300 text-desert-brown text-sm font-bold shadow-sm active:scale-95 transition">
+                إعادة
+            </button>
+        </div>
+    </header>
+
+    <!-- الحاوية الرئيسية للشاشات -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 pb-10 flex flex-col">
+
+        <!-- ==========================================
+             1. الشاشة الرئيسية (Home Screen)
+             ========================================== -->
+        <section id="screen-home" class="flex-1 flex flex-col items-center justify-center py-6 fade-in">
+            <div class="heritage-card rounded-3xl w-full max-w-lg overflow-hidden text-center">
+                <div class="heritage-border-top"></div>
+                <div class="p-8 sm:p-10">
+                    <!-- أيقونة تعبيرية للتراث والألغاز -->
+                    <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-oasis to-oasis-light border-4 border-desert-gold flex items-center justify-center shadow-xl">
+                        <span class="text-5xl">💡</span>
+                    </div>
+
+                    <h2 class="font-amiri font-bold text-5xl sm:text-6xl text-oasis mb-3 tracking-wide">
+                        حاجيتك ماجيتك
+                    </h2>
+                    <p class="text-desert-brown/90 text-lg font-medium mb-8 leading-relaxed">
+                        تجمّعوا حول التراث الموريتاني الأصيل، شغّلوا عقولكم، وتنافسوا في حل أروع الأحاجي الشعبية والثقافية!
+                    </p>
+
+                    <div class="flex flex-col gap-3.5 max-w-xs mx-auto">
+                        <button onclick="startSetup()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-oasis to-oasis-light text-sand-50 font-bold text-xl shadow-lg border-b-4 border-oasis-dark active:translate-y-0.5 active:border-b-0 transition flex items-center justify-center gap-2">
+                            <span>ابدأ اللعب</span>
+                            <span>←</span>
+                        </button>
+
+                        <button id="continueGameBtn" onclick="resumeSavedGame()" class="hidden w-full py-3.5 rounded-2xl bg-desert-gold text-desert-dark font-bold text-lg shadow-md border-b-4 border-desert-brown/40 active:translate-y-0.5 transition">
+                            متابعة الجولة السابقة
+                        </button>
+
+                        <button onclick="openModal('modal-how-to-play')" class="w-full py-3.5 rounded-2xl bg-sand-100 text-desert-brown font-bold text-lg border-2 border-sand-300 hover:bg-sand-200 active:scale-95 transition">
+                            طريقة اللعب
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2. شاشة إعداد الفرق (Setup Screen)
+             ========================================== -->
+        <section id="screen-setup" class="hidden flex-1 py-4 fade-in">
+            <div class="heritage-card rounded-3xl overflow-hidden">
+                <div class="heritage-border-top"></div>
+                <div class="p-5 sm:p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-oasis">إعداد الفرق</h2>
+                            <p class="text-sm text-desert-brown/80 mt-1">أضف الفرق وخصّص ألوانها قبل انطلاق التحدي</p>
+                        </div>
+                        <button onclick="showScreen('screen-home')" class="text-sm font-bold text-desert-brown bg-sand-100 px-3 py-2 rounded-xl border border-sand-300">رجوع</button>
+                    </div>
+
+                    <!-- إضافة فريق جديد -->
+                    <div class="bg-sand-100 p-4 rounded-2xl border border-sand-300 mb-6">
+                        <label class="block text-sm font-bold text-desert-dark mb-2">إضافة فريق جديد:</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="newTeamNameInput" type="text" placeholder="مثال: فريق شنقيط، النسور..." maxlength="20"
+                                class="flex-1 px-4 py-3 rounded-xl border-2 border-sand-300 bg-white focus:border-oasis focus:outline-none text-base font-medium">
+                            <button onclick="addTeam()" class="py-3 px-6 rounded-xl bg-oasis text-white font-bold shadow-md active:scale-95 transition whitespace-nowrap">
+                                + إضافة فريق
+                            </button>
+                        </div>
+                        <!-- اختيار الرمز واللون -->
+                        <div class="flex flex-wrap items-center gap-3 mt-3 pt-3 border-t border-sand-200">
+                            <div class="flex items-center gap-1.5" id="emojiPicker">
+                                <!-- تملأ برمجياً -->
+                            </div>
+                            <div class="h-5 w-px bg-sand-300 hidden sm:block"></div>
+                            <div class="flex items-center gap-1.5" id="colorPicker">
+                                <!-- تملأ برمجياً -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- قائمة الفرق المضافة -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-desert-dark">الفرق المشاركة (<span id="teamCountBadge">0</span>)</h3>
+                            <span class="text-xs text-desert-brown/70">الحد الأدنى فريقان</span>
+                        </div>
+                        <div id="teamsListSetup" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- تملأ برمجياً -->
+                        </div>
+                    </div>
+
+                    <!-- إعدادات الجولة -->
+                    <div class="bg-sand-50 p-4 rounded-2xl border border-sand-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <label class="block text-sm font-bold text-desert-dark mb-1.5">نوع الأحاجي:</label>
+                            <select id="categoryFilter" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-sand-300 bg-white font-bold text-desert-brown focus:outline-none focus:border-oasis">
+                                <option value="all">جميع التصنيفات (شاملة)</option>
+                                <option value="تراثية">أحاجي تراثية</option>
+                                <option value="شعبية">أحاجي شعبية</option>
+                                <option value="ثقافية">ثقافية</option>
+                                <option value="ذكاء">ذكاء</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <label class="flex items-center gap-2 cursor-pointer select-none bg-white px-4 py-2.5 rounded-xl border border-sand-300">
+                                <input type="checkbox" id="shuffleToggle" checked class="w-5 h-5 accent-oasis rounded">
+                                <span class="font-bold text-sm text-desert-dark">خلط الأحاجي عشوائياً</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer select-none bg-white px-4 py-2.5 rounded-xl border border-desert-gold">
+                                <input type="checkbox" id="vsComputerToggle" class="w-5 h-5 accent-desert-gold rounded">
+                                <span class="font-bold text-sm text-desert-dark">🤖 اللعب مع الكمبيوتر</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button onclick="startGame()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-desert-gold to-desert-goldLight text-desert-dark font-extrabold text-xl shadow-lg border-b-4 border-desert-brown/30 active:translate-y-0.5 transition">
+                        تأكيد الإعدادات وبدء اللعب 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. شاشة اللعب (Game Screen)
+             ========================================== -->
+        <section id="screen-game" class="hidden flex-1 flex flex-col gap-4 py-2 fade-in">
+            
+            <!-- لوحة النقاط الدائمة -->
+            <div class="heritage-card rounded-2xl p-3 sm:p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-desert-brown/80">لوحة النقاط (اضغط على +/- للتعديل اليدوي)</span>
+                    <button onclick="spinTurn()" id="spinBtn" class="px-3 py-1.5 rounded-xl bg-desert-gold text-desert-dark font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition flex items-center gap-1">
+                        <span>🎲</span>
+                        <span>تدوير القرعة</span>
+                    </button>
+                </div>
+                <div id="scoreboardGame" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <!-- تملأ برمجياً -->
+                </div>
+            </div>
+
+            <!-- شريط الدور الحالي والتقدم -->
+            <div class="flex items-center justify-between bg-oasis text-sand-50 px-4 py-2.5 rounded-2xl shadow-md">
+                <div class="flex items-center gap-2 text-sm sm:text-base">
+                    <span class="text-desert-goldLight">الدور الآن:</span>
+                    <span id="currentTurnTeamDisplay" class="font-extrabold text-white">---</span>
+                </div>
+                <div class="text-xs sm:text-sm font-bold bg-oasis-dark/60 px-3 py-1 rounded-full border border-desert-gold/40">
+                    لغز <span id="riddleIndexDisplay">1</span> من <span id="riddleTotalDisplay">0</span>
+                </div>
+            </div>
+
+            <!-- بطاقة اللغز الكبرى -->
+            <div class="heritage-card rounded-3xl overflow-hidden flex-1 flex flex-col">
+                <div class="heritage-border-top"></div>
+                <div class="p-5 sm:p-8 flex-1 flex flex-col justify-between">
+                    
+                    <div>
+                        <!-- التصنيف ورقم اللغز -->
+                        <div class="flex items-center justify-between mb-4">
+                            <span id="riddleCategoryBadge" class="px-3 py-1 rounded-full bg-sand-200 text-desert-brown text-xs font-extrabold">
+                                تراثية
+                            </span>
+                            <span id="riddleStatusBadge" class="hidden px-3 py-1 rounded-full text-xs font-extrabold">
+                                <!-- تم احتساب النقطة / تم كشف الإجابة -->
+                            </span>
+                        </div>
+
+                        <!-- نص اللغز -->
+                        <div class="bg-sand-100/80 border-2 border-sand-200 rounded-2xl p-6 sm:p-8 text-center mb-6 shadow-inner">
+                            <p id="riddleText" class="font-amiri font-bold text-2xl sm:text-4xl leading-relaxed text-oasis-dark">
+                                ...
+                            </p>
+                        </div>
+
+                        <!-- خانة كتابة الإجابة والتحقق -->
+                        <div class="flex flex-col sm:flex-row gap-2 mb-4">
+                            <input id="answerInput" type="text" placeholder="اكتب الإجابة هنا..." 
+                                onkeypress="if(event.key==='Enter') checkAnswer()"
+                                class="flex-1 px-4 py-3.5 rounded-xl border-2 border-sand-300 bg-white focus:border-oasis focus:outline-none text-base font-bold text-desert-dark">
+                            <button onclick="checkAnswer()" class="py-3.5 px-6 rounded-xl bg-oasis text-white font-bold shadow-md active:scale-95 transition">
+                                تحقق من الإجابة
+                            </button>
+                        </div>
+
+                        <!-- صندوق عرض الإجابة الصحيحة (مخفي حتى الكشف) -->
+                        <div id="answerRevealBox" class="hidden pop-in bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 text-center mb-4">
+                            <span class="block text-xs font-bold text-emerald-700 mb-1">الإجابة الصحيحة هي:</span>
+                            <span id="revealedAnswerText" class="font-amiri font-bold text-3xl text-emerald-900"></span>
+                        </div>
+
+                        <!-- رسالة تنبيه داخلية (بديل alert) -->
+                        <div id="feedbackToast" class="hidden rounded-xl p-3 text-center font-bold text-sm mb-4"></div>
+                    </div>
+
+                    <!-- أزرار التحكم باللغز -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-4 border-t border-sand-200">
+                        <button onclick="revealAnswer()" id="btnReveal" class="py-3 px-2 rounded-xl bg-sand-200 text-desert-dark font-bold text-sm hover:bg-sand-300 active:scale-95 transition">
+                            👁️ إظهار الإجابة
+                        </button>
+                        
+                        <button onclick="awardPointToCurrentTeam()" id="btnCorrect" class="py-3 px-2 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-md hover:bg-emerald-700 active:scale-95 transition">
+                            ✅ إجابة صحيحة (+1)
+                        </button>
+
+                        <button onclick="showRandomPenaltyModal()" id="btnPenalty" class="py-3 px-2 rounded-xl bg-rose-100 text-rose-800 border border-rose-300 font-bold text-sm hover:bg-rose-200 active:scale-95 transition">
+                            ⚠️ عرض العقاب
+                        </button>
+
+                        <button onclick="skipRiddle()" id="btnSkip" class="py-3 px-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 font-bold text-sm active:scale-95 transition">
+                            ⏭️ تجاوز اللغز
+                        </button>
+
+                        <button onclick="nextRiddle()" id="btnNext" class="py-3 px-2 rounded-xl bg-desert-brown text-sand-50 font-bold text-sm shadow-md active:scale-95 transition col-span-2 sm:col-span-1">
+                            التالي ←
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==========================================
+             4. شاشة النتائج (Results Screen)
+             ========================================== -->
+        <section id="screen-results" class="hidden flex-1 flex flex-col items-center justify-center py-4 fade-in">
+            <div class="heritage-card rounded-3xl w-full max-w-lg overflow-hidden text-center">
+                <div class="heritage-border-top"></div>
+                <div class="p-6 sm:p-10">
+                    <div class="text-6xl mb-3">🏆</div>
+                    <h2 class="font-amiri font-bold text-4xl text-oasis mb-1">انتهت الجولة!</h2>
+                    <p id="winnerAnnouncement" class="text-lg font-extrabold text-desert-gold mb-6"></p>
+
+                    <!-- جدول الترتيب -->
+                    <div id="resultsRankingList" class="flex flex-col gap-3 mb-8">
+                        <!-- تملأ برمجياً -->
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button onclick="replaySameTeams()" class="flex-1 py-3.5 rounded-2xl bg-oasis text-white font-bold text-lg shadow-md active:scale-95 transition">
+                            🔄 إعادة اللعب
+                        </button>
+                        <button onclick="newGameSetup()" class="flex-1 py-3.5 rounded-2xl bg-sand-200 text-desert-dark border border-sand-300 font-bold text-lg active:scale-95 transition">
+                            ✨ لعبة جديدة
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         النوافذ المنبثقة (Modals)
+         ========================================== -->
+
+    <!-- نافذة طريقة اللعب -->
+    <div id="modal-how-to-play" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="heritage-card rounded-3xl w-full max-w-md p-6 pop-in max-h-[85vh] overflow-y-auto">
+            <h3 class="font-amiri font-bold text-3xl text-oasis mb-4 text-center">طريقة اللعب</h3>
+            <ul class="space-y-3 text-desert-brown font-medium text-sm sm:text-base mb-6 list-disc list-inside leading-relaxed">
+                <li><strong>إعداد الفرق:</strong> أضف فريقين أو أكثر واختر لكل فريق اسماً ولوناً ورمزاً مميزاً.</li>
+                <li><strong>تدوير القرعة:</strong> اضغط على زر «تدوير القرعة» لاختيار الفريق الذي سيبدأ أو يجيب.</li>
+                <li><strong>حل الأحاجي:</strong> اقرأ اللغز التراثي بصوت عالٍ، ويمكنكم كتابة الإجابة والتحقق منها تلقائياً.</li>
+                <li><strong>احتساب النقاط:</strong> تُمنح النقطة بالضغط على زر «إجابة صحيحة (+1)» مرة واحدة فقط لكل لغز.</li>
+                <li><strong>النزاهة والمرونة:</strong> كشف الإجابة لا يمنح نقاطاً تلقائياً، ويمكن تعديل النقاط يدوياً في أي وقت.</li>
+                <li><strong>الحفظ التلقائي:</strong> تقدمكم وأسماء الفرق تُحفظ تلقائياً في جهازكم حتى عند تحديث الصفحة.</li>
+            </ul>
+            <button onclick="closeModal('modal-how-to-play')" class="w-full py-3 rounded-xl bg-oasis text-white font-bold">فهمت، لنلعب!</button>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد إعادة البدء -->
+    <div id="modal-confirm-reset" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="heritage-card rounded-3xl w-full max-w-sm p-6 text-center pop-in">
+            <div class="text-4xl mb-3">⚠️</div>
+            <h3 class="font-bold text-xl text-oasis mb-2">إعادة بدء اللعبة؟</h3>
+            <p class="text-sm text-desert-brown mb-6">هل أنت متأكد من رغبتك في العودة للشاشة الرئيسية؟ سيؤدي ذلك إلى إعادة تعيين الجولة الحالية.</p>
+            <div class="flex gap-3">
+                <button onclick="confirmAndResetGame()" class="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold active:scale-95">نعم، إعادة</button>
+                <button onclick="closeModal('modal-confirm-reset')" class="flex-1 py-3 rounded-xl bg-sand-200 text-desert-dark font-bold active:scale-95">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة عرض العقاب -->
+    <div id="modal-penalty" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="heritage-card rounded-3xl w-full max-w-sm p-6 text-center pop-in border-rose-400">
+            <div class="text-5xl mb-3">😈</div>
+            <h3 class="font-amiri font-bold text-3xl text-rose-700 mb-3">عقاب الخاسر!</h3>
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 mb-6">
+                <p id="penaltyModalText" class="text-lg font-bold text-rose-900 leading-relaxed"></p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="showRandomPenaltyModal()" class="flex-1 py-3 rounded-xl bg-rose-600 text-white font-bold active:scale-95 transition">عقاب آخر 🎲</button>
+                <button onclick="closeModal('modal-penalty')" class="flex-1 py-3 rounded-xl bg-sand-200 text-desert-dark font-bold active:scale-95 transition">إغلاق</button>
+            </div>
+        </div>
+    </div>
+                        <button onclick="removeTeam(${idx})" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition shrink-0" aria-label="حذف الفريق">
+                            🗑️
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addTeam() {
+            const input = document.getElementById('newTeamNameInput');
+            const name = input.value.trim();
+            if (!name) {
+                input.focus();
+                return;
+            }
+            if (gameState.teams.length >= 8) {
+                alertInline("الحد الأقصى هو 8 فرق");
+                return;
+            }
+            gameState.teams.push({
+                id: Date.now(),
+                name,
+                score: 0,
+                emoji: selectedEmoji,
+                colorIdx: selectedColorIdx
+            });
+            input.value = "";
+            // تغيير تلقائي للون والرمز للتسهيل
+            selectedColorIdx = (selectedColorIdx + 1) % COLORS.length;
+            selectedEmoji = EMOJIS[(EMOJIS.indexOf(selectedEmoji) + 1) % EMOJIS.length];
+            initPickers();
+            renderSetupTeams();
+            saveState();
+        }
+
+        function editTeamName(idx, newName) {
+            const trimmed = newName.trim();
+            if (trimmed) {
+                gameState.teams[idx].name = trimmed;
+                saveState();
+            } else {
+                renderSetupTeams();
+            }
+        }
+
+        function removeTeam(idx) {
+            gameState.teams.splice(idx, 1);
+            renderSetupTeams();
+            saveState();
+        }
+
+        /* =========================================================
+           7. بدء اللعبة ومنطق الجولة
+           ========================================================= */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+        const PENALTIES = [
+            "خصم نقطة (-1)! شد حيلك يا بطل!",
+            "خطأ! خصم نقطة (-1) والفرصة الآن للفريق الثاني!",
+            "عقاب التراث: خصم نقطة (-1) وأنتظر دورك القادم!",
+            "أخطأت! عقاب خصم نقطة (-1) ونقل الدور!"
+        ];
+
+        const FUN_PENALTIES = [
+            "قم بتقليد صوت الجمل أو أحد الحيوانات أمام الجميع! 🐪",
+            "اشرح اللغز السابق بالحركات فقط دون كلام (تمثيل صامت)! 🎭",
+            "امدح الفريق المنافس بكلمات جميلة ومضحكة لمدة 10 ثوانٍ! 🤝",
+            "اذكر مثلاً شعبياً موريتانياً أو بيت شعر من ذاكرتك! 📜",
+            "أنت المسؤول عن تحضير أو تقديم كؤوس أتاي (الشاي) للجميع في الجولة القادمة! 🍵",
+            "تحدث باللغة العربية الفصحى فقط في دورك القادم! 🗣️",
+            "اعترف بصوت عالٍ: «الفريق المنافس أذكى مني في هذه الجولة!» 😅",
+            "صفق للفريق الآخر بحماس لمدة 5 ثوانٍ مع ابتسامة عريضة! 👏"
+        ];
+            } else {
+                // إزالة الكمبيوتر إذا كان موجوداً من جولة سابقة
+                gameState.teams = gameState.teams.filter(t => !t.isComputer);
+                if (gameState.teams.length < 2) {
+                    // ننشئ تنبيه سريع بسيط في حال وجود أقل من فريقين
+                    const badge = document.getElementById('teamCountBadge').parentElement;
+                    badge.classList.add('text-red-600');
+                    setTimeout(() => badge.classList.remove('text-red-600'), 1500);
+                    return;
+                }
+            }
+
+            gameState.category = document.getElementById('categoryFilter').value;
+            gameState.shuffle = document.getElementById('shuffleToggle').checked;
+
+            let filtered = RIDDLES_DATABASE;
+            if (gameState.category !== 'all') {
+                filtered = RIDDLES_DATABASE.filter(r => r.category === gameState.category);
+            }
+
+            gameState.riddlesOrder = gameState.shuffle ? shuffleArray(filtered.map(r => r.id)) : filtered.map(r => r.id);
+            gameState.currentRiddleIdx = 0;
+            gameState.currentTeamIdx = 0;
+            gameState.teams.forEach(t => t.score = 0);
+            gameState.isAnswerRevealed = false;
+            gameState.isPointAwardedForCurrent = false;
+            gameState.isGameActive = true;
+
+            saveState();
+            showScreen('screen-game');
+            renderGame();
+        }
+
+        function resumeSavedGame() {
+            if (gameState.isGameActive && gameState.riddlesOrder.length > 0) {
+                showScreen('screen-game');
+                renderGame();
+            }
+        }
+
+        function getCurrentRiddle() {
+            const id = gameState.riddlesOrder[gameState.currentRiddleIdx];
+            return RIDDLES_DATABASE.find(r => r.id === id) || RIDDLES_DATABASE[0];
+        }
+
+        function renderScoreboard() {
+            const container = document.getElementById('scoreboardGame');
+            container.innerHTML = gameState.teams.map((team, idx) => {
+                const isTurn = idx === gameState.currentTeamIdx;
+                const color = COLORS[team.colorIdx % COLORS.length];
+                return `
+                    <div id="teamCard-${idx}" onclick="selectTeamTurn(${idx})"
+                        class="cursor-pointer rounded-2xl p-2.5 border-2 transition flex flex-col justify-between bg-white ${isTurn ? 'border-desert-gold ring-2 ring-desert-gold/40 shadow-md scale-[1.02]' : 'border-sand-200 opacity-90'}">
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <span class="text-base">${team.emoji}</span>
+                            <span class="font-bold text-xs sm:text-sm truncate text-desert-dark">${team.name}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-1">
+                            <button type="button" onclick="event.stopPropagation(); adjustScore(${idx}, -1)" class="w-7 h-7 rounded-lg bg-sand-100 text-desert-brown font-bold active:bg-sand-300">-</button>
+                            <span class="font-extrabold text-xl text-oasis">${team.score}</span>
+                            <button type="button" onclick="event.stopPropagation(); adjustScore(${idx}, 1)" class="w-7 h-7 rounded-lg ${color.class} font-bold active:scale-90">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const activeTeam = gameState.teams[gameState.currentTeamIdx];
+            document.getElementById('currentTurnTeamDisplay').textContent = `${activeTeam.emoji} ${activeTeam.name}`;
+        }
+
+        function selectTeamTurn(idx) {
+            gameState.currentTeamIdx = idx;
+            saveState();
+            renderScoreboard();
+        }
+
+        function adjustScore(idx, delta) {
+            gameState.teams[idx].score = Math.max(0, gameState.teams[idx].score + delta);
+            playTone(delta > 0 ? 500 : 300, 'sine', 0.08, 0.08);
+            saveState();
+            renderScoreboard();
+        }
+
+        function renderGame() {
+            renderScoreboard();
+            const riddle = getCurrentRiddle();
+
+            document.getElementById('riddleIndexDisplay').textContent = gameState.currentRiddleIdx + 1;
+            document.getElementById('riddleTotalDisplay').textContent = gameState.riddlesOrder.length;
+            document.getElementById('riddleCategoryBadge').textContent = riddle.category;
+            document.getElementById('riddleText').textContent = riddle.question;
+
+            // إعادة تعيين حقل الإجابة وصندوق الكشف
+            document.getElementById('answerInput').value = "";
+            hideToast();
+
+            const revealBox = document.getElementById('answerRevealBox');
+            const statusBadge = document.getElementById('riddleStatusBadge');
+            const btnCorrect = document.getElementById('btnCorrect');
+
+            if (gameState.isAnswerRevealed) {
+                document.getElementById('revealedAnswerText').textContent = riddle.answer;
+                revealBox.classList.remove('hidden');
+            } else {
+                revealBox.classList.add('hidden');
+            }
+
+            if (gameState.isPointAwardedForCurrent) {
+                statusBadge.classList.remove('hidden');
+                statusBadge.className = "px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800";
+                statusBadge.textContent = "✓ تم احتساب النقطة";
+                btnCorrect.disabled = true;
+                btnCorrect.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                statusBadge.classList.add('hidden');
+                btnCorrect.disabled = false;
+                btnCorrect.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            // تشغيل دور الكمبيوتر تلقائياً إذا كان دوره ولم يتم حل اللغز بعد
+            const activeTeam = gameState.teams[gameState.currentTeamIdx];
+            if (activeTeam && activeTeam.isComputer && !gameState.isPointAwardedForCurrent && !gameState.isAnswerRevealed) {
+                triggerComputerTurn();
+            }
+        }
+
+        let computerTimer = null;
+        function triggerComputerTurn() {
+            clearTimeout(computerTimer);
+            const answerInput = document.getElementById('answerInput');
+            answerInput.disabled = true;
+            showToast("🤖 الكمبيوتر يفكر في الإجابة...", "bg-indigo-100 text-indigo-900 border border-indigo-300");
+
+            computerTimer = setTimeout(() => {
+                const activeTeam = gameState.teams[gameState.currentTeamIdx];
+                if (!activeTeam || !activeTeam.isComputer || gameState.isPointAwardedForCurrent) {
+                    answerInput.disabled = false;
+                    return;
+                }
+                const riddle = getCurrentRiddle();
+                const isCorrect = Math.random() < 0.6; // نسبة ذكاء الكمبيوتر 60%
+                answerInput.disabled = false;
+
+                if (isCorrect) {
+                    answerInput.value = riddle.answer;
+                } else {
+                    answerInput.value = "إجابة خاطئة من الكمبيوتر";
+                }
+                checkAnswer();
+            }, 1800);
+        }
+
+        /* =========================================================
+           8. تدوير القرعة العشوائي (Spin Wheel / Turn)
+           ========================================================= */
+        let isSpinning = false;
+        function spinTurn() {
+            if (isSpinning || gameState.teams.length < 2) return;
+            isSpinning = true;
+            const btn = document.getElementById('spinBtn');
+            btn.disabled = true;
+
+            let steps = 12 + Math.floor(Math.random() * 8);
+            let current = gameState.currentTeamIdx;
+
+            const interval = setInterval(() => {
+                // إزالة الوميض السابق
+                document.querySelectorAll('[id^="teamCard-"]').forEach(el => el.classList.remove('spin-highlight'));
+                current = (current + 1) % gameState.teams.length;
+                const el = document.getElementById(`teamCard-${current}`);
+                if (el) el.classList.add('spin-highlight');
+                playSpinSound();
+
+                steps--;
+                if (steps <= 0) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        document.querySelectorAll('[id^="teamCard-"]').forEach(el => el.classList.remove('spin-highlight'));
+                        gameState.currentTeamIdx = current;
+                        isSpinning = false;
+                        btn.disabled = false;
+                        saveState();
+                        renderScoreboard();
+                        showToast(`🎯 الدور الآن لفريق: ${gameState.teams[current].name}`, "bg-amber-100 text-amber-900 border border-amber-300");
+                    }, 200);
+                }
+            }, 95);
+        }
+
+        /* =========================================================
+           9. التحقق من الإجابة وإدارة النقاط والتنقل
+           ========================================================= */
+        function normalizeArabic(text) {
+            return text
+                .trim()
+                .toLowerCase()
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/[\u064B-\u065F]/g, '') // إزالة التشكيل
+                .replace(/^ال/, '');
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('answerInput').value.trim();
+            if (!input) {
+                showToast("اكتب إجابة أولاً للتحقق منها!", "bg-amber-100 text-amber-900");
+                return;
+            }
+
+            const riddle = getCurrentRiddle();
+            const normInput = normalizeArabic(input);
+
+            const isMatch = riddle.keywords.some(kw => {
+                const normKw = normalizeArabic(kw);
+                return normInput.includes(normKw) || normKw.includes(normInput);
+            });
+
+            const currentTeam = gameState.teams[gameState.currentTeamIdx];
+
+            if (isMatch) {
+                playSuccessSound();
+                revealAnswer();
+                if (!gameState.isPointAwardedForCurrent) {
+                    currentTeam.score += 1;
+                    gameState.isPointAwardedForCurrent = true;
+                    saveState();
+                    renderGame();
+                    showToast(`🎉 إجابة صحيحة! (+1 لـ ${currentTeam.name}) جاري الانتقال للسؤال التالي...`, "bg-emerald-100 text-emerald-900 border border-emerald-300");
+                } else {
+                    showToast("🎉 إجابة صحيحة! جاري الانتقال للسؤال التالي...", "bg-emerald-100 text-emerald-900 border border-emerald-300");
+                }
+                launchConfetti(30);
+                // الانتقال التلقائي للسؤال التالي بعد ثانيتين
+                setTimeout(() => {
+                    if (gameState.isPointAwardedForCurrent) {
+                        nextRiddle();
+                    }
+                }, 2000);
+            } else {
+                playWrongSound();
+                // تطبيق العقاب: خصم نقطة (بحد أدنى 0)
+                currentTeam.score = Math.max(0, currentTeam.score - 1);
+                const penaltyMsg = PENALTIES[Math.floor(Math.random() * PENALTIES.length)];
+                // انتقال الدور مباشرة للفريق الآخر
+                gameState.currentTeamIdx = (gameState.currentTeamIdx + 1) % gameState.teams.length;
+                const nextTeam = gameState.teams[gameState.currentTeamIdx];
+                document.getElementById('answerInput').value = "";
+                saveState();
+                renderScoreboard();
+                showToast(`❌ ${penaltyMsg} | الدور الآن لـ: ${nextTeam.emoji} ${nextTeam.name}`, "bg-red-100 text-red-900 border border-red-300");
+
+                // إذا انتقل الدور للكمبيوتر، يجيب تلقائياً
+                if (nextTeam.isComputer && !gameState.isPointAwardedForCurrent && !gameState.isAnswerRevealed) {
+                    triggerComputerTurn();
+                }
+            }
+        }
+
+        function revealAnswer() {
+            const riddle = getCurrentRiddle();
+            gameState.isAnswerRevealed = true;
+            document.getElementById('revealedAnswerText').textContent = riddle.answer;
+            document.getElementById('answerRevealBox').classList.remove('hidden');
+            saveState();
+        }
+
+        function awardPointToCurrentTeam() {
+            if (gameState.isPointAwardedForCurrent) {
+                showToast("تم احتساب نقطة هذا اللغز بالفعل!", "bg-amber-100 text-amber-900");
+                return;
+            }
+            gameState.teams[gameState.currentTeamIdx].score += 1;
+            gameState.isPointAwardedForCurrent = true;
+            playSuccessSound();
+            launchConfetti(35);
+            saveState();
+            renderGame();
+            showToast(`✅ أضيفت نقطة لـ ${gameState.teams[gameState.currentTeamIdx].name}! جاري الانتقال للسؤال التالي...`, "bg-emerald-100 text-emerald-900 border border-emerald-300");
+            // الانتقال التلقائي للسؤال التالي بعد ثانيتين
+            setTimeout(() => {
+                if (gameState.isPointAwardedForCurrent) {
+                    nextRiddle();
+                }
+            }, 2000);
+        }
+
+        function showRandomPenaltyModal() {
+            const penalty = FUN_PENALTIES[Math.floor(Math.random() * FUN_PENALTIES.length)];
+            document.getElementById('penaltyModalText').textContent = penalty;
+            playWrongSound();
+            openModal('modal-penalty');
+        }
+
+        function skipRiddle() {
+            nextRiddle();
+        }
+
+        function nextRiddle() {
+            if (gameState.currentRiddleIdx < gameState.riddlesOrder.length - 1) {
+                gameState.currentRiddleIdx += 1;
+                gameState.isAnswerRevealed = false;
+                gameState.isPointAwardedForCurrent = false;
+                // نقل الدور تلقائياً للفريق التالي
+                gameState.currentTeamIdx = (gameState.currentTeamIdx + 1) % gameState.teams.length;
+                saveState();
+                renderGame();
+            } else {
+                finishGame();
+            }
+        }
+
+        /* =========================================================
+           10. شاشة النتائج والاحتفال
+           ========================================================= */
+        function finishGame() {
+            gameState.isGameActive = false;
+            saveState();
+            playWinSound();
+            launchConfetti(70);
+
+            const sorted = [...gameState.teams].sort((a, b) => b.score - a.score);
+            const topScore = sorted[0].score;
+            const winners = sorted.filter(t => t.score === topScore);
+
+            const announcement = document.getElementById('winnerAnnouncement');
+            if (winners.length > 1) {
+                announcement.textContent = `تعادل مشرّف بين: ${winners.map(w => w.name).join(' و ')}!`;
+            } else {
+                announcement.textContent = `مبروك الفوز لفريق: ${winners[0].emoji} ${winners[0].name}`;
+            }
+
+            const medals = ["🥇", "🥈", "🥉"];
+            document.getElementById('resultsRankingList').innerHTML = sorted.map((team, idx) => {
+                const isWinner = team.score === topScore;
+                return `
+                    <div class="flex items-center justify-between p-4 rounded-2xl border-2 ${isWinner ? 'bg-amber-50 border-desert-gold shadow-md' : 'bg-sand-50 border-sand-200'}">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${medals[idx] || `#${idx + 1}`}</span>
+                            <span class="text-xl">${team.emoji}</span>
+                            <span class="font-extrabold text-lg text-oasis-dark">${team.name}</span>
+                        </div>
+                        <span class="px-4 py-1.5 rounded-xl bg-oasis text-white font-extrabold text-lg">${team.score} نقطة</span>
+                    </div>
+                `;
+            }).join('');
+
+            showScreen('screen-results');
+        }
+
+        function replaySameTeams() {
+            gameState.teams.forEach(t => t.score = 0);
+            gameState.riddlesOrder = gameState.shuffle ? shuffleArray(gameState.riddlesOrder) : gameState.riddlesOrder;
+            gameState.currentRiddleIdx = 0;
+            gameState.currentTeamIdx = 0;
+            gameState.isAnswerRevealed = false;
+            gameState.isPointAwardedForCurrent = false;
+            gameState.isGameActive = true;
+            saveState();
+            showScreen('screen-game');
+            renderGame();
+        }
+
+        function newGameSetup() {
+            gameState.isGameActive = false;
+            saveState();
+            startSetup();
+        }
+
+        /* =========================================================
+           11. أدوات مساعدة (التنبيهات الداخلية + Confetti)
+           ========================================================= */
+        let toastTimer;
+        function showToast(message, classes) {
+            const toast = document.getElementById('feedbackToast');
+            toast.textContent = message;
+            toast.className = `rounded-xl p-3 text-center font-bold text-sm mb-4 pop-in ${classes}`;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function hideToast() {
+            document.getElementById('feedbackToast').classList.add('hidden');
+        }
+
+        function launchConfetti(count = 40) {
+            const colors = ['#C99A2E', '#1B4332', '#E5B94C', '#5C3A21', '#10B981'];
+            for (let i = 0; i < count; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = '-10px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                conf.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 3500);
+            }
+        }
+
+        /* تشغيل التهيئة عند تحميل الصفحة */
+        window.onload = function () {
+            loadState();
+        };
+    </script>
+</body>
+</html>
